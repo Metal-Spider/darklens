@@ -1,0 +1,199 @@
+/* DarkLens in-page highlight & tooltip styles.
+ * All selectors are scoped to data-darklens-* attributes so they never
+ * collide with host-page stylesheets.
+ */
+
+[data-darklens-severity] {
+  position: relative;
+  border-radius: 4px !important;
+  transition: box-shadow 0.2s ease;
+}
+
+[data-darklens-severity="high"] {
+  outline: 2px dashed #ef4444 !important;
+  outline-offset: 2px !important;
+  background-color: rgba(239, 68, 68, 0.1) !important;
+}
+
+[data-darklens-severity="medium"] {
+  outline: 2px dashed #f59e0b !important;
+  outline-offset: 2px !important;
+  background-color: rgba(245, 158, 11, 0.1) !important;
+}
+
+[data-darklens-severity="low"] {
+  outline: 2px dashed #38bdf8 !important;
+  outline-offset: 2px !important;
+  background-color: rgba(56, 189, 248, 0.1) !important;
+}
+
+[data-darklens-spotlight="true"] {
+  outline-style: solid !important;
+  outline-width: 3px !important;
+  box-shadow: 0 0 0 6px rgba(239, 68, 68, 0.28) !important;
+  animation: darklens-pulse 1.1s ease-in-out 2;
+}
+
+@keyframes darklens-pulse {
+  0%, 100% {
+    box-shadow: 0 0 0 4px rgba(239, 68, 68, 0.32);
+  }
+  50% {
+    box-shadow: 0 0 0 11px rgba(239, 68, 68, 0.08);
+  }
+}
+
+/* Floating tooltip */
+#darklens-tooltip {
+  all: initial;
+  position: fixed;
+  z-index: 2147483647;
+  max-width: 320px;
+  padding: 12px 14px;
+  border-radius: 10px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.28);
+  box-shadow: 0 14px 36px rgba(2, 6, 23, 0.45);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  line-height: 1.45;
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.14s ease, transform 0.14s ease;
+}
+
+#darklens-tooltip[data-visible="true"] {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+#darklens-tooltip .dl-tip-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: 6px;
+}
+
+#darklens-tooltip .dl-tip-title {
+  font-weight: 700;
+  font-size: 13px;
+  color: #ffffff;
+}
+
+#darklens-tooltip .dl-tip-badge {
+  font-size: 10px;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: 0.05em;
+  padding: 2px 7px;
+  border-radius: 999px;
+}
+
+#darklens-tooltip .dl-tip-badge[data-sev="high"] {
+  background: rgba(239, 68, 68, 0.2);
+  color: #fca5a5;
+  border: 1px solid rgba(239, 68, 68, 0.45);
+}
+
+#darklens-tooltip .dl-tip-badge[data-sev="medium"] {
+  background: rgba(245, 158, 11, 0.2);
+  color: #fcd34d;
+  border: 1px solid rgba(245, 158, 11, 0.45);
+}
+
+#darklens-tooltip .dl-tip-badge[data-sev="low"] {
+  background: rgba(56, 189, 248, 0.2);
+  color: #7dd3fc;
+  border: 1px solid rgba(56, 189, 248, 0.45);
+}
+
+#darklens-tooltip .dl-tip-reason {
+  color: #cbd5e1;
+  margin-bottom: 6px;
+}
+
+#darklens-tooltip .dl-tip-match {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #e2e8f0;
+  background: rgba(148, 163, 184, 0.14);
+  padding: 3px 7px;
+  border-radius: 5px;
+  display: inline-block;
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Floating summary pill (bottom-right) */
+#darklens-pill {
+  all: initial;
+  position: fixed;
+  right: 18px;
+  bottom: 18px;
+  z-index: 2147483646;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 12px;
+  border-radius: 999px;
+  background: #0f172a;
+  color: #f8fafc;
+  border: 1px solid rgba(148, 163, 184, 0.3);
+  box-shadow: 0 10px 28px rgba(2, 6, 23, 0.38);
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  font-size: 12.5px;
+  font-weight: 600;
+  cursor: pointer;
+  user-select: none;
+  transition: transform 0.15s ease, box-shadow 0.15s ease;
+}
+
+#darklens-pill:hover {
+  transform: translateY(-1px);
+  box-shadow: 0 14px 32px rgba(2, 6, 23, 0.48);
+}
+
+#darklens-pill .dl-pill-dot {
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+#darklens-pill[data-tone="danger"] .dl-pill-dot { background: #ef4444; box-shadow: 0 0 8px #ef4444; }
+#darklens-pill[data-tone="warn"] .dl-pill-dot { background: #f59e0b; box-shadow: 0 0 8px #f59e0b; }
+#darklens-pill[data-tone="clean"] .dl-pill-dot { background: #10b981; }
+
+#darklens-pill .dl-pill-btn {
+  all: unset;
+  font-size: 11px;
+  font-weight: 600;
+  color: #94a3b8;
+  padding: 2px 6px;
+  border-radius: 999px;
+  background: rgba(148, 163, 184, 0.15);
+  cursor: pointer;
+}
+
+#darklens-pill .dl-pill-btn:hover {
+  color: #ffffff;
+  background: rgba(148, 163, 184, 0.28);
+}
+
+#darklens-pill .dl-pill-close {
+  all: unset;
+  color: #64748b;
+  font-size: 14px;
+  line-height: 1;
+  padding: 0 2px;
+  cursor: pointer;
+}
+
+#darklens-pill .dl-pill-close:hover {
+  color: #f8fafc;
+}

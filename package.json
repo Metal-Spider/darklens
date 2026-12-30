@@ -1,0 +1,13 @@
+{
+  "name": "darklens",
+  "version": "0.1.0",
+  "description": "Cross-browser extension (Chrome, Edge, Brave, Firefox, LibreWolf) that detects and highlights manipulative UI dark patterns while you shop.",
+  "private": true,
+  "scripts": {
+    "test": "node --test tests/*.test.mjs",
+    "build": "node scripts/build.mjs",
+    "build:chrome": "node scripts/build.mjs chrome",
+    "build:firefox": "node scripts/build.mjs firefox"
+  },
+  "license": "MIT"
+}
