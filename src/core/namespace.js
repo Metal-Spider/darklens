@@ -25,7 +25,7 @@
   }
 
   globalThis.DarkLens = {
-    version: '0.1.0',
+    version: '0.2.0',
     SEVERITIES,
     SEVERITY_WEIGHT: { high: 3, medium: 2, low: 1 },
     detectors,

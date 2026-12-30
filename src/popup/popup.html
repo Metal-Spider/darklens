@@ -61,6 +61,7 @@
   <nav class="tabs" role="tablist">
     <button class="tab active" data-tab="findings" role="tab" aria-selected="true">Findings</button>
     <button class="tab" data-tab="detectors" role="tab" aria-selected="false">Detectors (7)</button>
+    <button class="tab" data-tab="focus" role="tab" aria-selected="false">Focus</button>
   </nav>
 
   <main id="panel-findings" class="panel">
@@ -75,6 +76,44 @@
   <main id="panel-detectors" class="panel hidden">
     <p class="panel-note">Toggle individual dark-pattern detectors. Changes re-scan automatically.</p>
     <div id="detectors-list" class="detectors-list"></div>
+  </main>
+
+  <main id="panel-focus" class="panel hidden">
+    <div class="focus-toggle-row">
+      <div>
+        <strong>Shorts Focus Guard</strong>
+        <p class="focus-sub">YouTube Shorts, Instagram Reels, TikTok &amp; FB Reels</p>
+      </div>
+      <input type="checkbox" id="toggle-shorts-guard" checked />
+    </div>
+
+    <div class="focus-meter-card">
+      <div class="focus-meter-head">
+        <span id="shorts-usage-label">0 / 10 this hour</span>
+        <span id="shorts-reset-hint" class="muted">Rolling 60-min window</span>
+      </div>
+      <div class="focus-bar-track">
+        <div id="shorts-bar-fill" class="focus-bar-fill" style="width: 0%"></div>
+      </div>
+      <div id="shorts-platforms" class="focus-platforms"></div>
+    </div>
+
+    <div class="focus-limit-card">
+      <div class="focus-limit-row">
+        <label for="input-max-shorts">Max shorts per hour</label>
+        <input type="number" id="input-max-shorts" min="1" max="100" value="10" />
+      </div>
+      <div class="preset-row">
+        <button type="button" class="preset-btn" data-limit="5">5 / hr</button>
+        <button type="button" class="preset-btn" data-limit="10">10 / hr</button>
+        <button type="button" class="preset-btn" data-limit="15">15 / hr</button>
+        <button type="button" class="preset-btn" data-limit="25">25 / hr</button>
+      </div>
+    </div>
+
+    <div class="focus-footer-actions">
+      <button type="button" id="btn-reset-shorts" class="reset-shorts-btn">Reset hourly counter</button>
+    </div>
   </main>
 
   <footer class="footer">

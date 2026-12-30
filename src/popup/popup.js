@@ -8,7 +8,13 @@ const DEFAULT_SETTINGS = {
   showFloatingBadge: true,
   disabledDetectors: [],
   pausedHosts: [],
+  shortsGuardEnabled: true,
+  maxShortsPerHour: 10,
 };
+
+const SHORTS_HISTORY_KEY = 'darklensShortsHistory';
+const SHORTS_BONUS_KEY = 'darklensShortsBonus';
+const HOUR_MS = 60 * 60 * 1000;
 
 const FALLBACK_DETECTORS = [
   { id: 'urgency', name: 'Fake Urgency', severity: 'high', description: 'Countdown timers and artificial FOMO deadlines.' },
@@ -109,6 +115,95 @@ function queryActiveTab() {
       resolve((tabs && tabs[0]) || null);
     });
   });
+}
+
+function getLocalStorage(keys) {
+  return new Promise((resolve) => {
+    if (!chrome.storage || !chrome.storage.local) {
+      resolve({});
+      return;
+    }
+    chrome.storage.local.get(keys, (items) => {
+      void chrome.runtime.lastError;
+      resolve(items || {});
+    });
+  });
+}
+
+function setLocalStorage(obj) {
+  return new Promise((resolve) => {
+    if (!chrome.storage || !chrome.storage.local) {
+      resolve();
+      return;
+    }
+    chrome.storage.local.set(obj, () => {
+      void chrome.runtime.lastError;
+      resolve();
+    });
+  });
+}
+
+function formatShortTime(ms) {
+  const totalSec = Math.max(0, Math.ceil(ms / 1000));
+  const mins = Math.floor(totalSec / 60);
+  const secs = totalSec % 60;
+  return `${String(mins).padStart(2, '0')}m ${String(secs).padStart(2, '0')}s`;
+}
+
+async function renderFocusPanel() {
+  const limit = Math.max(1, Number(settings.maxShortsPerHour) || 10);
+  $('toggle-shorts-guard').checked = settings.shortsGuardEnabled !== false;
+  $('input-max-shorts').value = String(limit);
+
+  for (const btn of document.querySelectorAll('.preset-btn')) {
+    btn.classList.toggle('active', Number(btn.dataset.limit) === limit);
+  }
+
+  const now = Date.now();
+  const data = await getLocalStorage([SHORTS_HISTORY_KEY, SHORTS_BONUS_KEY]);
+  const rawHistory = Array.isArray(data[SHORTS_HISTORY_KEY]) ? data[SHORTS_HISTORY_KEY] : [];
+  const fresh = rawHistory
+    .filter((entry) => entry && typeof entry.ts === 'number' && entry.ts > now - HOUR_MS)
+    .sort((a, b) => a.ts - b.ts);
+
+  const bonusData = data[SHORTS_BONUS_KEY];
+  const bonus = bonusData && bonusData.expiresAt > now ? Number(bonusData.extra) || 0 : 0;
+  const effectiveLimit = limit + bonus;
+  const used = fresh.length;
+  const pct = Math.min(100, Math.round((used / effectiveLimit) * 100));
+
+  $('shorts-usage-label').textContent = bonus > 0
+    ? `${used} / ${effectiveLimit} this hour (+${bonus} bonus)`
+    : `${used} / ${limit} this hour`;
+
+  const hintEl = $('shorts-reset-hint');
+  if (fresh.length > 0) {
+    const nextMs = Math.max(0, fresh[0].ts + HOUR_MS - now);
+    hintEl.textContent = `Next slot frees in ${formatShortTime(nextMs)}`;
+  } else {
+    hintEl.textContent = 'Rolling 60-min window';
+  }
+
+  const bar = $('shorts-bar-fill');
+  bar.style.width = `${pct}%`;
+  bar.classList.toggle('danger', used >= effectiveLimit);
+  bar.classList.toggle('warn', used < effectiveLimit && pct >= 80);
+
+  const platWrap = $('shorts-platforms');
+  platWrap.textContent = '';
+  const counts = {};
+  for (const entry of fresh) {
+    counts[entry.platform] = (counts[entry.platform] || 0) + 1;
+  }
+  const entries = Object.entries(counts);
+  if (entries.length) {
+    for (const [name, count] of entries) {
+      const chip = document.createElement('span');
+      chip.className = 'focus-platform-chip';
+      chip.textContent = `${name}: ${count}`;
+      platWrap.appendChild(chip);
+    }
+  }
 }
 
 function sendToTab(tabId, message) {
@@ -278,8 +373,39 @@ function bindEvents() {
       const target = tabBtn.dataset.tab;
       $('panel-findings').classList.toggle('hidden', target !== 'findings');
       $('panel-detectors').classList.toggle('hidden', target !== 'detectors');
+      $('panel-focus').classList.toggle('hidden', target !== 'focus');
+      if (target === 'focus') renderFocusPanel();
     });
   }
+
+  // Shorts Focus Guard controls
+  $('toggle-shorts-guard').addEventListener('change', async (e) => {
+    await saveSettings({ shortsGuardEnabled: e.target.checked });
+    if (activeTab) await sendToTab(activeTab.id, { type: 'DARKLENS_SETTINGS_UPDATED' });
+    await renderFocusPanel();
+    setStatus(e.target.checked ? 'Shorts Guard on' : 'Shorts Guard off');
+  });
+
+  async function updateShortsLimit(val) {
+    const clamped = Math.min(100, Math.max(1, Math.round(Number(val) || 10)));
+    await saveSettings({ maxShortsPerHour: clamped });
+    if (activeTab) await sendToTab(activeTab.id, { type: 'DARKLENS_SETTINGS_UPDATED' });
+    await renderFocusPanel();
+    setStatus(`Limit set to ${clamped}/hr`);
+  }
+
+  $('input-max-shorts').addEventListener('change', (e) => updateShortsLimit(e.target.value));
+
+  for (const preset of document.querySelectorAll('.preset-btn')) {
+    preset.addEventListener('click', () => updateShortsLimit(preset.dataset.limit));
+  }
+
+  $('btn-reset-shorts').addEventListener('click', async () => {
+    await setLocalStorage({ [SHORTS_HISTORY_KEY]: [], [SHORTS_BONUS_KEY]: null });
+    if (activeTab) await sendToTab(activeTab.id, { type: 'DARKLENS_SETTINGS_UPDATED' });
+    await renderFocusPanel();
+    setStatus('Shorts counter reset');
+  });
 
   // Filters
   for (const pill of document.querySelectorAll('.filter-pill')) {
@@ -342,6 +468,7 @@ async function init() {
   $('toggle-highlights').checked = settings.showHighlights;
   $('toggle-badge').checked = settings.showFloatingBadge;
   renderDetectors(FALLBACK_DETECTORS);
+  await renderFocusPanel();
 
   activeTab = await queryActiveTab();
   if (!activeTab || !activeTab.url || !/^https?:|^file:/i.test(activeTab.url)) {

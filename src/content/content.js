@@ -14,6 +14,8 @@
     showFloatingBadge: true,
     disabledDetectors: [],
     pausedHosts: [],
+    shortsGuardEnabled: true,
+    maxShortsPerHour: 10,
   };
 
   let settings = { ...DEFAULT_SETTINGS };
@@ -186,6 +188,7 @@
         loadSettings().then((next) => {
           settings = next;
           runScan();
+          if (DL.shorts) DL.shorts.configure(settings);
           sendResponse({ ok: true });
         });
         return true;
@@ -200,6 +203,7 @@
       loadSettings().then((next) => {
         settings = next;
         runScan();
+        if (DL.shorts) DL.shorts.configure(settings);
       });
     });
   }
@@ -209,5 +213,6 @@
     settings = loaded;
     runScan();
     startObserver();
+    if (DL.shorts) DL.shorts.start(settings);
   });
 })();

@@ -2,8 +2,8 @@
   "manifest_version": 3,
   "name": "DarkLens — Dark Pattern Detector",
   "short_name": "DarkLens",
-  "version": "0.1.0",
-  "description": "Flags manipulative design while you shop: fake countdown timers, false scarcity, confirmshaming, pre-ticked add-ons and hidden fees.",
+  "version": "0.2.0",
+  "description": "Flags manipulative UI dark patterns while you shop and limits hourly YouTube Shorts / Reels doomscrolling.",
   "browser_specific_settings": {
     "gecko": {
       "id": "darklens@metal-spider.github.io",
@@ -43,6 +43,7 @@
         "src/detectors/hidden-costs.js",
         "src/detectors/subscription.js",
         "src/core/scanner.js",
+        "src/core/shorts-guard.js",
         "src/content/highlighter.js",
         "src/content/content.js"
       ],

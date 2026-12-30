@@ -1,8 +1,9 @@
-# DarkLens — Dark Pattern Detector
+# DarkLens — Dark Pattern Detector & Shorts Focus Guard
 
-A privacy-first cross-browser extension (Manifest V3) for **Chrome, Edge, Brave, Firefox, and LibreWolf** that detects and highlights manipulative UI **dark patterns** in real time while you shop — fake countdown timers, false scarcity, confirmshaming buttons, pre-ticked add-ons, drip fees, and subscription traps.
+A privacy-first cross-browser extension (Manifest V3) for **Chrome, Edge, Brave, Firefox, and LibreWolf** that detects manipulative UI **dark patterns** while you shop **and** caps hourly short-form video doomscrolling (YouTube Shorts, Instagram Reels, TikTok, Facebook Reels).
 
 - **100% local & offline** — zero network requests, zero tracking, zero npm dependencies.
+- **Shorts Focus Guard** — set a custom **maximum shorts per hour** limit (e.g. `5`, `10`, `15`, `25`, or any number 1–100) across YouTube Shorts, Instagram Reels, TikTok, and Facebook Reels. Tracks a rolling 60-minute window, auto-pauses videos when you hit the cap, and shows a calm Focus Shield with a live unlock countdown.
 - **LibreWolf & privacy-browser friendly** — automatic `storage.local` fallback when Firefox Sync is disabled, zero external fonts or CDNs.
 - **Tuned for Indian & global e-commerce** — catches patterns common across Flipkart, Amazon, Swiggy, Zomato, BookMyShow, travel portals, and SaaS checkouts (`Platform Fee`, `Secured Packaging Fee`, `Offer Handling Fee`, pre-checked donations/insurance, WhatsApp opt-ins, etc.).
 - **Interactive demo included** — test all 7 detectors immediately on the built-in mock storefront.
@@ -59,6 +60,17 @@ python -m http.server 8000
 
 ---
 
+## Shorts Focus Guard (Anti-Doomscroll)
+
+Infinite vertical feeds are one of the most pervasive attention dark patterns on the web. Open the **Focus** tab in the DarkLens popup to:
+
+- Set your **maximum shorts per hour** (`1–100`, with `5 / 10 / 15 / 25` quick presets).
+- Track views across **YouTube Shorts**, **Instagram Reels**, **TikTok**, and **Facebook Reels** in a shared rolling 60-minute window (normal long-form YouTube videos and homepages are unaffected).
+- Watch a subtle bottom-left progress pill (`Shorts: 4 / 10 this hour`) while browsing.
+- Automatically pause playback and display the **Focus Shield** once you hit your hourly cap, with a live countdown until the oldest view expires, a **Leave Shorts Feed** button, and a 3-second mindful-friction **Allow 5 more** override.
+
+---
+
 ## How It Works
 
 ```mermaid
@@ -91,7 +103,8 @@ darklens/
 │   ├── core/
 │   │   ├── namespace.js          # Detector registry & severity weights
 │   │   ├── dom.js                # Visibility, text walking & label helpers
-│   │   └── scanner.js            # Orchestrator, deduplication & scoring
+│   │   ├── scanner.js            # Orchestrator, deduplication & scoring
+│   │   └── shorts-guard.js       # Rolling 1-hour Shorts/Reels focus limiter
 │   ├── detectors/                # 7 independent pattern detectors
 │   ├── content/
 │   │   ├── content.js            # Boot, sync/local storage fallback & MutationObserver
@@ -104,7 +117,8 @@ darklens/
 │   └── index.html                # Interactive "MegaKart" test storefront (works standalone too)
 └── tests/
     ├── mini-dom.mjs              # Zero-dependency DOM shim for CI
-    └── detectors.test.mjs        # Unit, demo-page & cross-browser manifest tests
+    ├── detectors.test.mjs        # Unit, demo-page & cross-browser manifest tests
+    └── shorts-guard.test.mjs     # Shorts Focus Guard URL, window & limit tests
 ```
 
 ---
