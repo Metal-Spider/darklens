@@ -1,0 +1,34 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  test-and-build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - name: Run detector & manifest tests
+        run: node --test tests/*.test.mjs
+      - name: Syntax check all scripts
+        run: |
+          for f in src/*/*.js scripts/*.mjs; do node --check "$f"; done
+      - name: Build Chrome (.zip) and Firefox/LibreWolf (.xpi) packages
+        run: node scripts/build.mjs
+      - name: Verify generated archive integrity
+        run: |
+          python3 -c "
+          import zipfile
+          for p in ('dist/darklens-chrome.zip', 'dist/darklens-firefox.xpi'):
+              with zipfile.ZipFile(p) as z:
+                  bad = z.testzip()
+                  assert bad is None, f'Corrupt entry {bad} in {p}'
+                  assert 'manifest.json' in z.namelist(), f'Missing manifest.json in {p}'
+                  print(p, 'OK:', len(z.namelist()), 'files')
+          "
